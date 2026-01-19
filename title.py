@@ -1,39 +1,84 @@
-# title.py
 import pygame
 import constants
+import fx
+import math
+import sys
 
 class TitleScene:
     def __init__(self, assets):
         self.assets = assets
         self.is_finished = False
-        # Récupération des sprites
-        self.wall = self.assets["textures"].subsurface(constants.SPRITES["MUR_FOND"])
-        self.monster = self.assets["dungeon"].subsurface(constants.SPRITES["GROS_DEMON"])
-        self.font = pygame.font.SysFont("monospace", 12, bold=True)
+        
+        # Récupération de la texture mur pour le fond défilant
+        # On utilise MUR_MILIEU comme suggéré
+        self.wall_tex = self.assets["textures"].subsurface(constants.SPRITE_THEMES["DECORS"]["MUR_MILIEU"]["rect"])
+        
+        # Polices
+        self.font_logo = pygame.font.Font("assets/fonts/PressStart2P.ttf", 20)
+        self.font_menu = pygame.font.Font("assets/fonts/PressStart2P.ttf", 8)
+        
+        # Animation & Menu
+        self.timer = 0
+        self.bg_scroll_x = 0
+        self.bg_scroll_y = 0
+        self.options = ["COMMENCER", "QUITTER"]
+        self.selected_index = 0
 
-    def update(self):
-        if pygame.key.get_pressed()[pygame.K_RETURN]:
-            self.is_finished = True
+    def update(self, dt):
+        self.timer += dt
+        
+        # Animation du fond : défilement lent en diagonale
+        # On utilise dt pour que ce soit fluide quelle que soit la vitesse du PC
+        self.bg_scroll_x = (self.bg_scroll_x + 0.05 * dt) % 16
+        self.bg_scroll_y = (self.bg_scroll_y + 0.05 * dt) % 16
+        
+        # Gestion des entrées
+        for event in pygame.event.get():
+            if event.type == pygame.QUIT:
+                pygame.quit()
+                sys.exit()
+            if event.type == pygame.KEYDOWN:
+                if event.key == pygame.K_UP:
+                    self.selected_index = (self.selected_index - 1) % len(self.options)
+                elif event.key == pygame.K_DOWN:
+                    self.selected_index = (self.selected_index + 1) % len(self.options)
+                elif event.key == pygame.K_RETURN:
+                    if self.selected_index == 0:
+                        self.is_finished = True
+                    else:
+                        pygame.quit()
+                        sys.exit()
+                elif event.key == pygame.K_q:
+                    pygame.quit()
+                    sys.exit()
 
     def draw(self, surface):
-        # 1. Fond Mur de briques
-        for x in range(0, constants.SCREEN_WIDTH, 16):
-            for y in range(0, constants.SCREEN_HEIGHT, 16):
-                surface.blit(self.wall, (x, y))
+        # 1. FOND DE BRIQUES DÉFILANT (Diagonale)
+        # On dessine un peu plus large (-16 à +16) pour éviter les trous pendant le scroll
+        for x in range(-16, constants.SCREEN_WIDTH + 16, 16):
+            for y in range(-16, constants.SCREEN_HEIGHT + 16, 16):
+                surface.blit(self.wall_tex, (x + self.bg_scroll_x, y + self.bg_scroll_y))
 
-        # 2. Rectangle central noir pour la lisibilité (comme sur ton image_c60a6f.png)
-        # On laisse une bordure de briques de 16 pixels
-        inner_rect = pygame.Rect(16, 16, constants.SCREEN_WIDTH - 32, constants.SCREEN_HEIGHT - 32)
-        pygame.draw.rect(surface, (0, 0, 0), inner_rect)
+        # Voile noir pour assombrir le fond (effet opacité)
+        overlay = pygame.Surface((constants.SCREEN_WIDTH, constants.SCREEN_HEIGHT))
+        overlay.set_alpha(180) # Plus ou moins sombre selon tes goûts
+        overlay.fill((0, 0, 0))
+        surface.blit(overlay, (0, 0))
 
-        # 3. Le Monstre (bien net au milieu)
-        surface.blit(self.monster, (constants.SCREEN_WIDTH//2 - 16, 65))
-        
-        # 4. Le Titre (SANS anti-aliasing pour la netteté)
-        title_surf = self.font.render("Z80 - DUNGEON", False, constants.COLOR_YELLOW)
-        surface.blit(title_surf, (constants.SCREEN_WIDTH//2 - title_surf.get_width()//2, 35))
+        # 2. LOGO FLOTTANT (Effet Sinus)
+        # On calcule le décalage vertical
+        offset_y = math.sin(self.timer * 0.005) * 8
+        fx.draw_text_aligned(surface, "Z80-DUNGEON", self.font_logo, 
+                             constants.COLOR_YELLOW, 
+                             (constants.SCREEN_WIDTH // 2, 60 + offset_y), 
+                             anchor="center")
 
-        # 5. Press Start (clignotant)
-        if (pygame.time.get_ticks() // 500) % 2 == 0:
-            start_surf = self.font.render("PRESS START", False, (255, 255, 255))
-            surface.blit(start_surf, (constants.SCREEN_WIDTH//2 - start_surf.get_width()//2, 100))
+        # 3. MENU INTERACTIF
+        for i, opt in enumerate(self.options):
+            is_sel = (i == self.selected_index)
+            color = constants.COLOR_WHITE if is_sel else (100, 100, 100)
+            text = f"> {opt} <" if is_sel else opt
+            
+            y_pos = 160 + (i * 25)
+            fx.draw_text_aligned(surface, text, self.font_menu, color, 
+                                 (constants.SCREEN_WIDTH // 2, y_pos), anchor="center")

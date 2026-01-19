@@ -1,5 +1,21 @@
 import pygame
 
+def draw_button_tip(surface, sheet, btn_data, is_active, font, text, pos):
+    # 1. On choisit le bon rect selon l'état
+    state = "active" if is_active else "idle"
+    rect_coords = btn_data[state]
+    
+    # 2. Extraction et zoom de l'icône (x2 ou x3 pour que ce soit lisible)
+    icon_surf = sheet.subsurface(pygame.Rect(rect_coords))
+    icon_scaled = pygame.transform.scale(icon_surf, (rect_coords[2]*2, rect_coords[3]*2))
+    
+    # 3. Affichage de l'icône
+    surface.blit(icon_scaled, pos)
+    
+    # 4. Affichage du texte juste à côté
+    text_x = pos[0] + icon_scaled.get_width() + 10
+    draw_text_aligned(surface, text, font, (150, 150, 150), (text_x, pos[1] + 5), anchor="topleft")
+
 def draw_text_aligned(surface, text, font, color, pos, anchor="topleft"):
     """
     Affiche un texte avec un alignement type CSS.

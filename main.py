@@ -24,27 +24,32 @@ class App:
 
     def run(self):
         while self.running:
+            # 1. Gestion du temps (Delta Time)
+            dt = self.clock.tick(60)
+            
+            # 2. Gestion des événements (indispensable pour que la fenêtre réponde)
             for event in pygame.event.get():
                 if event.type == pygame.QUIT:
                     self.running = False
+
+            # 3. MISE À JOUR (Une seule fois, avec dt)
+            self.current_scene.update(dt)
             
-            self.current_scene.update()
-            
-            # Transition de scène
+            # 4. TRANSITION DE SCÈNE
             if self.current_scene.is_finished:
                 if isinstance(self.current_scene, BootScene):
                     self.current_scene = TitleScene(self.assets)
                 else:
+                    # Plus tard, ici on lancera la GameScene
                     self.running = False
 
-            # Dessin
+            # 5. DESSIN
             self.current_scene.draw(self.display)
 
-            # Scaling pixel-art (le secret pour éviter les zébrures)
+            # Scaling pixel-art pour l'écran
             scaled_win = pygame.transform.scale(self.display, self.screen.get_size())
             self.screen.blit(scaled_win, (0, 0))
             pygame.display.flip()
-            self.clock.tick(60)
 
 if __name__ == "__main__":
     App().run()

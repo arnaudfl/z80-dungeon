@@ -12,9 +12,16 @@ COLOR_YELLOW = (255, 255, 0)
 COLOR_CYAN   = (0, 255, 255)
 COLOR_CPC_BLUE = (0, 0, 170)
 
-SPRITES = {
-    "MUR_FOND": pygame.Rect(0, 0, 16, 16),
-    "GROS_DEMON": pygame.Rect(16, 368, 32, 32),
+# constants.py
+UI_BUTTONS = {
+    "KEY_H": {
+        "idle":   (112, 32, 16, 16),  # (x, y, w, h) sur ta planche
+        "active": (112, 144, 16, 16)
+    },
+    "KEY_Q": {
+        "idle":   (0, 64, 16, 16),
+        "active": (0, 176, 16, 16)
+    }
 }
 
 SPRITE_THEMES = {
@@ -43,5 +50,10 @@ SPRITE_THEMES = {
         
         # Un mur un peu différent (Ligne Y=48)
         "WALL_DARK":    {"sheet": "androx", "rect": (16, 48, 16, 16), "frames": 1},
+
+        "MUR_HAUT":      {"rect": (16, 0, 16, 16), "frames": 1},
+        "MUR_MILIEU":    {"rect": (16, 16, 16, 16), "frames": 1},
+        "SOL_PIERRE":    {"rect": (16, 64, 16, 16), "frames": 1},
+        "PORTE_BOIS":    {"rect": (16, 144, 32, 32), "frames": 1},
     }
 }

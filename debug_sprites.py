@@ -9,18 +9,20 @@ def run_viewer():
     screen = pygame.display.set_mode((WIN_W, WIN_H))
     pygame.display.set_caption("Z80-Dungeon - Animation & Paper Flip")
     clock = pygame.time.Clock()
-    
-    # 1. Chargement
-    path_dungeon = "assets/0x72_DungeonTilesetII_v1.7/0x72_DungeonTilesetII_v1.7.png"
-    path_textures = "assets/Textures16x16ByAndrox/ALL_content.png"
-    
-    sheet_dungeon = pygame.image.load(path_dungeon).convert_alpha()
-    sheet_textures = pygame.image.load(path_textures).convert_alpha() if os.path.exists(path_textures) else sheet_dungeon
 
     # Police principale pour les titres
     font = pygame.font.Font("assets/fonts/PressStart2P.ttf", 14)
     # Nouvelle police plus petite pour les noms de sprites
     font_small = pygame.font.Font("assets/fonts/PressStart2P.ttf", 8)
+    
+    # 1. Chargement
+    path_dungeon = "assets/0x72_DungeonTilesetII_v1.7/0x72_DungeonTilesetII_v1.7.png"
+    path_textures = "assets/Textures16x16ByAndrox/ALL_content.png"
+    path_ui = "assets/Buttons16x16.png"
+    
+    sheet_dungeon = pygame.image.load(path_dungeon).convert_alpha()
+    sheet_textures = pygame.image.load(path_textures).convert_alpha() if os.path.exists(path_textures) else sheet_dungeon
+    sheet_ui = pygame.image.load(path_ui).convert_alpha()
 
     scroll_y = 0
     
@@ -166,9 +168,15 @@ def run_viewer():
             current_y += 220
         
         # --- DESSIN DE L'INTERFACE (UI) ---
-        # On le met ici pour qu'il soit dessiné par-dessus tout le reste
-        fx.draw_text_aligned(screen, "H : Afficher/Cacher les guides", font_small, (100,100,100), (WIN_W - 20, 10), anchor="topright")
-        fx.draw_text_aligned(screen, "Q : Quitter le debug", font_small, (100,100,100), (WIN_W - 20, 30), anchor="topright")
+        # On vérifie si la touche est actuellement pressée pour l'effet "actif"
+        keys = pygame.key.get_pressed()
+
+        # Affichage des boutons
+        fx.draw_button_tip(screen, sheet_ui, constants.UI_BUTTONS["KEY_H"], keys[pygame.K_h], 
+                        font, "Afficher Guides", (WIN_W - 300, 10))
+
+        fx.draw_button_tip(screen, sheet_ui, constants.UI_BUTTONS["KEY_Q"], keys[pygame.K_q], 
+                        font, "Quitter", (WIN_W - 300, 45))
 
         pygame.display.flip()
     pygame.quit()
