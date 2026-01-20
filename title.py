@@ -14,7 +14,7 @@ class TitleScene:
         self.wall_tex = self.assets["textures"].subsurface(constants.SPRITE_THEMES["DECORS"]["MUR_MILIEU"]["rect"])
         
         # Polices
-        self.font_logo = pygame.font.Font("assets/fonts/PressStart2P.ttf", 20)
+        self.font_logo = pygame.font.Font("assets/fonts/MoriaCitadel.ttf", 24)
         self.font_menu = pygame.font.Font("assets/fonts/PressStart2P.ttf", 8)
         
         # Animation & Menu
@@ -65,13 +65,26 @@ class TitleScene:
         overlay.fill((0, 0, 0))
         surface.blit(overlay, (0, 0))
 
-        # 2. LOGO FLOTTANT (Effet Sinus)
-        # On calcule le décalage vertical
+        # --- LOGO STYLE DUNGEON 3D ---
         offset_y = math.sin(self.timer * 0.005) * 8
-        fx.draw_text_aligned(surface, "Z80-DUNGEON", self.font_logo, 
-                             constants.COLOR_YELLOW, 
-                             (constants.SCREEN_WIDTH // 2, 60 + offset_y), 
-                             anchor="center")
+        logo_x = constants.SCREEN_WIDTH // 2
+        logo_y = 60 + offset_y
+
+        # 1. L'EFFET D'EXTRUSION (3D)
+        # On dessine le texte plusieurs fois en noir en le décalant 
+        # pour créer une épaisseur de "pierre"
+        thickness = 3
+        for i in range(thickness, 0, -1):
+            shadow_surf = self.font_logo.render("Z80-DUNGEON", False, (30, 20, 10)) # Brun très sombre
+            surface.blit(shadow_surf, shadow_surf.get_rect(center=(logo_x + i, logo_y + i)))
+
+        # 2. LE TEXTE DE FACE (Or avec pulsation)
+        pulse = (math.sin(self.timer * 0.01) + 1) / 2
+        color_main = (210 + (45 * pulse), 170 + (30 * pulse), 60)
+        
+        logo_surf = self.font_logo.render("Z80-DUNGEON", False, color_main)
+        logo_rect = logo_surf.get_rect(center=(logo_x, logo_y))
+        surface.blit(logo_surf, logo_rect)
 
         # 3. MENU INTERACTIF
         for i, opt in enumerate(self.options):
